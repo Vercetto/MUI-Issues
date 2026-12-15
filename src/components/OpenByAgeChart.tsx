@@ -11,7 +11,6 @@ export default function OpenByAgeChart({ issues }: { issues: Issue[] }) {
   return (
     <SectionCard
       title="Open tickets by age"
-      subtitle="Days since creation (91–180 not shown)"
     >
       <BarChart
         height={300}

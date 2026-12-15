@@ -174,21 +174,20 @@ export interface AgePeriod {
 }
 
 // Tickets que siguen abiertos, agrupados por los días que llevan abiertos.
-// El tramo de 91 a 180 días se omite a propósito: esos tickets no se cuentan en
-// ningún periodo, así que la suma puede ser menor que el total de abiertos.
+// Cada ticket cuenta en un solo periodo, así que la suma es el total de abiertos.
 export function getOpenIssuesByAge(issues: Issue[]): AgePeriod[] {
   const periods = [
-    { label: "0–7 d", minDays: 0, maxDays: 7, count: 0 },
-    { label: "8–30 d", minDays: 8, maxDays: 30, count: 0 },
-    { label: "31–90 d", minDays: 31, maxDays: 90, count: 0 },
-    { label: "181–360 d", minDays: 181, maxDays: 360, count: 0 },
-    { label: "360+ d", minDays: 361, maxDays: Infinity, count: 0 },
+    { label: "0–7 d", maxDays: 7, count: 0 },
+    { label: "8–30 d", maxDays: 30, count: 0 },
+    { label: "31–90 d", maxDays: 90, count: 0 },
+    { label: "91–360 d", maxDays: 360, count: 0 },
+    { label: "360+ d", maxDays: Infinity, count: 0 },
   ];
   const now = Date.now();
 
   for (const issue of getOpenIssues(issues)) {
     const age = Math.floor((now - new Date(issue.created_at).getTime()) / MS_PER_DAY);
-    const period = periods.find((p) => age >= p.minDays && age <= p.maxDays);
+    const period = periods.find((p) => age <= p.maxDays);
     if (period) period.count++;
   }
   return periods.map(({ label, count }) => ({ label, count }));
