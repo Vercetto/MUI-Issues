@@ -1,0 +1,36 @@
+{
+  "name": "mui-issues",
+  "version": "1.0.0",
+  "description": "Análisis de los issues del repositorio mui/material-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx issues.ts",
+    "start:js": "node issues.js",
+    "download": "tsx scripts/download-issues.ts",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vite": "^6.4.6"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
+    "@mui/x-charts": "^9.19.0",
+    "@mui/x-data-grid": "^9.19.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

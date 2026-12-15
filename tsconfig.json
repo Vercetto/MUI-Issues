@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    // Versión de JavaScript que se genera (Node 18 y los navegadores actuales la soportan)
+    "target": "ES2022",
+    // Resolución de módulos pensada para herramientas como Vite y tsx
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    // Cada archivo es un módulo independiente (evita choques de nombres entre archivos)
+    "moduleDetection": "force",
+    // "DOM" aporta los tipos de fetch(), Response, document...
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    // Tipos de Node.js (process.env...) y de Vite (import de CSS, etc.)
+    "types": ["node", "vite/client"],
+    // JSX de React 17+ (no hace falta importar React en cada archivo)
+    "jsx": "react-jsx",
+
+    // Comprobaciones estrictas: detectan más errores antes de ejecutar
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+
+    // tsx y Vite ejecutan el código directamente; tsc solo se usa para revisar tipos
+    "noEmit": true
+  },
+  "include": ["*.ts", "src", "scripts"]
+}
