@@ -1,3 +1,5 @@
+import { MS_PER_DAY } from "./analytics";
+
 // Formatos de números y fechas compartidos (la interfaz está en inglés)
 const LOCALE = "en-US";
 
@@ -15,5 +17,5 @@ const monthFormat = new Intl.DateTimeFormat(LOCALE, { month: "short", year: "num
 export function tickFormatFor(dates: Date[]): Intl.DateTimeFormat {
   if (dates.length < 2) return dayFormat;
   const range = dates[dates.length - 1].getTime() - dates[0].getTime();
-  return range > 86_400_000 * 365 ? monthFormat : dayFormat;
+  return range > MS_PER_DAY * 365 ? monthFormat : dayFormat;
 }

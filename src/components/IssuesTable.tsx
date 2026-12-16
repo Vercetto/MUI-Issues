@@ -183,19 +183,19 @@ export default function IssuesTable({ issues }: { issues: Issue[] }) {
 
       {/* La tabla necesita un alto fijo: con más filas por página hace scroll interno */}
       <Box sx={{ height: 520 }}>
-      <DataGrid
-        rows={rows}
-        columns={columns}
-        getRowId={(row) => row.number}
-        density="compact"
-        disableRowSelectionOnClick
-        pageSizeOptions={[10, 25, 50]}
-        initialState={{
-          pagination: { paginationModel: { pageSize: 10 } },
-          sorting: { sortModel: [{ field: "number", sort: "desc" }] },
-        }}
-        sx={{ border: "none", "--DataGrid-containerBackground": "transparent" }}
-      />
+        <DataGrid
+          rows={rows}
+          columns={columns}
+          getRowId={(row) => row.number}
+          density="compact"
+          disableRowSelectionOnClick
+          pageSizeOptions={[10, 25, 50]}
+          initialState={{
+            pagination: { paginationModel: { pageSize: 10 } },
+            sorting: { sortModel: [{ field: "number", sort: "desc" }] },
+          }}
+          sx={{ border: "none", "--DataGrid-containerBackground": "transparent" }}
+        />
       </Box>
     </SectionCard>
   );

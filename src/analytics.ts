@@ -1,9 +1,12 @@
 // Cálculos sobre los issues. Todas las funciones reciben el array de issues
 // como parámetro y no modifican nada: así React puede recalcular cuando cambian.
+//
+// `until` es la fecha de descarga de los datos. Se usa en lugar de la fecha de hoy
+// porque los datos no se actualizan solos y las cifras cambiarían cada día.
 
 import type { Issue, Ranking } from "./types";
 
-const MS_PER_DAY = 1000 * 60 * 60 * 24;
+export const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
 // Cantidad de tickets
 export function getTotalIssues(issues: Issue[]): number {
@@ -46,23 +49,31 @@ export function searchIssues(issues: Issue[], text: string): Issue[] {
   return issues.filter((issue) => issue.title.toLowerCase().includes(wanted));
 }
 
-// Porcentaje de tickets abiertos
-export function getOpenPercentage(issues: Issue[]): number {
-  if (issues.length === 0) return 0;
-  return (getOpenIssues(issues).length / issues.length) * 100;
+export interface PeriodComparison {
+  current: number; // últimos 30 días
+  previous: number; // los 30 días anteriores a esos
 }
 
-// Tickets cerrados en los últimos 30 días
-export function getClosedLastMonth(issues: Issue[]): number {
-  const today = new Date();
-  const lastMonth = new Date();
-  lastMonth.setDate(today.getDate() - 30);
+// Cuenta los tickets creados (o cerrados) en los 30 días previos a `until` y en
+// los 30 anteriores.
+export function compareLast30Days(
+  issues: Issue[],
+  field: "created_at" | "closed_at",
+  until: Date
+): PeriodComparison {
+  const end = until.getTime();
+  const middle = end - 30 * MS_PER_DAY;
+  const start = end - 60 * MS_PER_DAY;
 
-  return issues.filter((issue) => {
-    if (!issue.closed_at) return false;
-    const closedDate = new Date(issue.closed_at);
-    return closedDate >= lastMonth && closedDate <= today;
-  }).length;
+  const result: PeriodComparison = { current: 0, previous: 0 };
+  for (const issue of issues) {
+    const value = issue[field];
+    if (!value) continue;
+    const time = new Date(value).getTime();
+    if (time > middle && time <= end) result.current++;
+    else if (time > start && time <= middle) result.previous++;
+  }
+  return result;
 }
 
 // Días que tardó en cerrarse un issue (null si sigue abierto)
@@ -136,12 +147,12 @@ export interface TimelinePoint {
 }
 
 // Issues creados y cerrados por día (o por semana si el rango es largo)
-export function getActivityTimeline(issues: Issue[]): TimelinePoint[] {
+export function getActivityTimeline(issues: Issue[], until: Date): TimelinePoint[] {
   if (issues.length === 0) return [];
 
   const created = issues.map((i) => new Date(i.created_at).getTime());
   const first = Math.min(...created);
-  const last = Date.now();
+  const last = until.getTime();
   const bucketDays = (last - first) / MS_PER_DAY > 90 ? 7 : 1;
   const bucketMs = bucketDays * MS_PER_DAY;
 
@@ -159,11 +170,11 @@ export function getActivityTimeline(issues: Issue[]): TimelinePoint[] {
     Math.floor((new Date(iso).getTime() - start.getTime()) / bucketMs);
 
   for (const issue of issues) {
-    points[indexOf(issue.created_at)].created++;
-    if (issue.closed_at) {
-      const i = indexOf(issue.closed_at);
-      if (i >= 0 && i < count) points[i].closed++;
-    }
+    // Durante la descarga puede entrar algún ticket posterior al último periodo
+    const createdPoint = points[indexOf(issue.created_at)];
+    if (createdPoint) createdPoint.created++;
+    const closedPoint = issue.closed_at ? points[indexOf(issue.closed_at)] : undefined;
+    if (closedPoint) closedPoint.closed++;
   }
   return points;
 }
@@ -175,7 +186,7 @@ export interface AgePeriod {
 
 // Tickets que siguen abiertos, agrupados por los días que llevan abiertos.
 // Cada ticket cuenta en un solo periodo, así que la suma es el total de abiertos.
-export function getOpenIssuesByAge(issues: Issue[]): AgePeriod[] {
+export function getOpenIssuesByAge(issues: Issue[], until: Date): AgePeriod[] {
   const periods = [
     { label: "0–7 d", maxDays: 7, count: 0 },
     { label: "8–30 d", maxDays: 30, count: 0 },
@@ -183,10 +194,9 @@ export function getOpenIssuesByAge(issues: Issue[]): AgePeriod[] {
     { label: "91–360 d", maxDays: 360, count: 0 },
     { label: "360+ d", maxDays: Infinity, count: 0 },
   ];
-  const now = Date.now();
 
   for (const issue of getOpenIssues(issues)) {
-    const age = Math.floor((now - new Date(issue.created_at).getTime()) / MS_PER_DAY);
+    const age = Math.floor((until.getTime() - new Date(issue.created_at).getTime()) / MS_PER_DAY);
     const period = periods.find((p) => age <= p.maxDays);
     if (period) period.count++;
   }

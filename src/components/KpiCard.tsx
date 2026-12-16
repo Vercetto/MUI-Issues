@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
+import type { PeriodComparison } from "../analytics";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
+import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import { blue } from "../theme";
 
@@ -10,10 +12,39 @@ interface KpiCardProps {
   value: string;
   caption?: string;
   icon: ReactNode;
-  children?: ReactNode; // contenido extra debajo del valor (p. ej. una barra)
+  comparison?: PeriodComparison; // muestra la variación junto al valor
 }
 
-export default function KpiCard({ title, value, caption, icon, children }: KpiCardProps) {
+// Variación porcentual frente al periodo anterior: verde si sube, rojo si baja
+function Variation({ current, previous }: PeriodComparison) {
+  const diff = current - previous;
+  // Sin tickets en el periodo anterior no hay porcentaje posible: mostramos la diferencia
+  const amount =
+    previous === 0 ? Math.abs(diff) : `${Math.abs((diff / previous) * 100).toFixed(0)}%`;
+  const sign = diff > 0 ? "+" : diff < 0 ? "−" : "";
+
+  return (
+    <Tooltip title={`Previous 30 days: ${previous}`}>
+      <Typography
+        component="span"
+        variant="body2"
+        tabIndex={0}
+        sx={(t) => ({
+          fontWeight: 600,
+          color: diff > 0 ? "success.dark" : diff < 0 ? "error.main" : "text.secondary",
+          ...t.applyStyles("dark", {
+            color: diff > 0 ? "success.main" : diff < 0 ? "error.light" : "text.secondary",
+          }),
+        })}
+      >
+        {sign}
+        {amount}
+      </Typography>
+    </Tooltip>
+  );
+}
+
+export default function KpiCard({ title, value, caption, icon, comparison }: KpiCardProps) {
   return (
     <Card sx={{ height: "100%" }}>
       <CardContent sx={{ p: 2.5, "&:last-child": { pb: 2.5 } }}>
@@ -42,15 +73,17 @@ export default function KpiCard({ title, value, caption, icon, children }: KpiCa
             {title}
           </Typography>
         </Box>
-        <Typography variant="h4" component="p">
-          {value}
-        </Typography>
+        <Box sx={{ display: "flex", alignItems: "baseline", gap: 1 }}>
+          <Typography variant="h4" component="p">
+            {value}
+          </Typography>
+          {comparison && <Variation {...comparison} />}
+        </Box>
         {caption && (
           <Typography variant="caption" sx={{ color: "text.secondary" }}>
             {caption}
           </Typography>
         )}
-        {children}
       </CardContent>
     </Card>
   );

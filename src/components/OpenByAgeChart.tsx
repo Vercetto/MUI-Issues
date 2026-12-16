@@ -5,13 +5,19 @@ import { chartColors } from "../theme";
 import type { Issue } from "../types";
 import SectionCard from "./SectionCard";
 
-export default function OpenByAgeChart({ issues }: { issues: Issue[] }) {
-  const periods = useMemo(() => getOpenIssuesByAge(issues), [issues]);
+interface OpenByAgeChartProps {
+  issues: Issue[];
+  fetchedAt: string;
+}
+
+export default function OpenByAgeChart({ issues, fetchedAt }: OpenByAgeChartProps) {
+  const periods = useMemo(
+    () => getOpenIssuesByAge(issues, new Date(fetchedAt)),
+    [issues, fetchedAt]
+  );
 
   return (
-    <SectionCard
-      title="Open tickets by age"
-    >
+    <SectionCard title="Open tickets by age">
       <BarChart
         height={300}
         layout="horizontal"

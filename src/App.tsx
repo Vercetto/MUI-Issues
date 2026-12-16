@@ -5,22 +5,20 @@ import Button from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
 import Container from "@mui/material/Container";
 import Grid from "@mui/material/Grid";
-import LinearProgress from "@mui/material/LinearProgress";
 import Typography from "@mui/material/Typography";
+import AddCircleOutlineRoundedIcon from "@mui/icons-material/AddCircleOutlineRounded";
 import AssignmentTurnedInOutlinedIcon from "@mui/icons-material/AssignmentTurnedInOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
 import InboxOutlinedIcon from "@mui/icons-material/InboxOutlined";
-import PercentRoundedIcon from "@mui/icons-material/PercentRounded";
 import RadioButtonUncheckedRoundedIcon from "@mui/icons-material/RadioButtonUncheckedRounded";
 import TimerOutlinedIcon from "@mui/icons-material/TimerOutlined";
 import {
+  compareLast30Days,
   getAverageResolutionTime,
   getClosedIssues,
-  getClosedLastMonth,
   getIssuesByYear,
   getOpenIssues,
-  getOpenPercentage,
   getTotalIssues,
 } from "./analytics";
 import type { IssuesData } from "./types";
@@ -38,14 +36,23 @@ const FILTER_YEAR = 2026;
 export default function App() {
   const [data, setData] = useState<IssuesData | null>(null);
   const [error, setError] = useState<string | null>(null);
-
   const [onlyYear, setOnlyYear] = useState(false);
+  const repo = data?.repo ?? "mui/material-ui";
 
   // Issues que muestra todo el dashboard, con o sin el filtro por año
   const issues = useMemo(() => {
     if (!data) return [];
     return onlyYear ? getIssuesByYear(data.issues, FILTER_YEAR) : data.issues;
   }, [data, onlyYear]);
+
+  // Tickets abiertos y cerrados en los últimos 30 días frente a los 30 anteriores
+  const { opened, closed } = useMemo(() => {
+    const until = new Date(data?.fetchedAt ?? Date.now());
+    return {
+      opened: compareLast30Days(issues, "created_at", until),
+      closed: compareLast30Days(issues, "closed_at", until),
+    };
+  }, [issues, data]);
 
   // Cargamos el JSON generado por `npm run download`
   useEffect(() => {
@@ -60,7 +67,7 @@ export default function App() {
 
   return (
     <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
-      <Header repo={data?.repo ?? "mui/material-ui"} />
+      <Header repo={repo} />
 
       {/* Fondo con un resplandor azul suave, como en la portada de mui.com */}
       <Box
@@ -86,12 +93,16 @@ export default function App() {
                 color: "transparent",
               })}
             >
-              {data?.repo ?? "mui/material-ui"}
+              {repo}
             </Box>
           </Typography>
-          <Typography variant="body1" sx={{ color: "text.secondary", maxWidth: 560, fontSize: "1.0625rem" }}>
+          <Typography variant="body1" sx={{ color: "text.secondary", fontSize: "1.0625rem" }}>
             Overview of the tickets downloaded from the GitHub API: status, activity, labels,
             authors and resolution time.
+          </Typography>
+          <Typography variant="body1" sx={{ color: "text.secondary", fontSize: "1.0625rem" }}>
+            Much of the backlog is over a year old, so the “{FILTER_YEAR} tickets” button narrows
+            the view to this year’s tickets to analyze the current status.
           </Typography>
           {data && (
             <Typography variant="body2" sx={{ color: "text.secondary", mt: 2 }}>
@@ -167,21 +178,18 @@ export default function App() {
               </Grid>
               <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
                 <KpiCard
-                  title="% open"
-                  value={`${getOpenPercentage(issues).toFixed(1)}%`}
-                  icon={<PercentRoundedIcon />}
-                >
-                  <LinearProgress
-                    variant="determinate"
-                    value={getOpenPercentage(issues)}
-                    sx={{ mt: 1.5, height: 6, borderRadius: 3 }}
-                  />
-                </KpiCard>
+                  title="Last 30 days"
+                  value={numberFormat.format(opened.current)}
+                  comparison={opened}
+                  caption="opened"
+                  icon={<AddCircleOutlineRoundedIcon />}
+                />
               </Grid>
               <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
                 <KpiCard
                   title="Last 30 days"
-                  value={numberFormat.format(getClosedLastMonth(issues))}
+                  value={numberFormat.format(closed.current)}
+                  comparison={closed}
                   caption="closed"
                   icon={<EventAvailableOutlinedIcon />}
                 />
@@ -199,7 +207,7 @@ export default function App() {
                 <TrendsCard issues={issues} fetchedAt={data.fetchedAt} />
               </Grid>
               <Grid size={{ xs: 12, md: 4 }}>
-                <OpenByAgeChart issues={issues} />
+                <OpenByAgeChart issues={issues} fetchedAt={data.fetchedAt} />
               </Grid>
 
               <Grid size={{ xs: 12, md: 7 }}>

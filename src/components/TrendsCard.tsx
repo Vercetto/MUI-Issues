@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
-import { getActivityTimeline, getWeeklyBacklog } from "../analytics";
+import { getActivityTimeline, getWeeklyBacklog, MS_PER_DAY } from "../analytics";
 import type { Issue } from "../types";
 import ActivityChart from "./ActivityChart";
 import BacklogChart from "./BacklogChart";
@@ -18,10 +18,13 @@ interface TrendsCardProps {
 export default function TrendsCard({ issues, fetchedAt }: TrendsCardProps) {
   const [view, setView] = useState<View>("backlog");
 
-  const activity = useMemo(() => getActivityTimeline(issues), [issues]);
+  const activity = useMemo(
+    () => getActivityTimeline(issues, new Date(fetchedAt)),
+    [issues, fetchedAt]
+  );
   const weekly =
     activity.length > 1 &&
-    activity[1].date.getTime() - activity[0].date.getTime() > 86_400_000 * 2;
+    activity[1].date.getTime() - activity[0].date.getTime() > MS_PER_DAY * 2;
 
   const backlog = useMemo(
     () => getWeeklyBacklog(issues, new Date(fetchedAt)),

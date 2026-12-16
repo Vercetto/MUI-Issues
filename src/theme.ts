@@ -10,13 +10,10 @@ export const blue = {
   300: "#55A6F6",
   400: "#0A84FF",
   500: "#0073E6",
-  600: "#0059B3",
   700: "#004C99",
-  800: "#003A75",
-  900: "#002952",
 };
 
-export const grey = {
+const grey = {
   50: "#F3F6F9",
   100: "#E5EAF2",
   200: "#DAE2ED",
@@ -29,7 +26,7 @@ export const grey = {
   900: "#1C2025",
 };
 
-export const dark = {
+const dark = {
   background: "#0B0D0E",
   paper: "#0F1214",
   border: "#1F262E",
@@ -83,9 +80,7 @@ export const theme = createTheme({
     fontFamily,
     h1: { fontSize: "clamp(2.25rem, 1.5rem + 3vw, 3.5rem)", fontWeight: 600, lineHeight: 1.1, letterSpacing: "-0.02em" },
     h4: { fontSize: "1.75rem", fontWeight: 600, letterSpacing: "-0.01em" },
-    h5: { fontSize: "1.25rem", fontWeight: 600 },
     h6: { fontSize: "1.0625rem", fontWeight: 600 },
-    subtitle2: { fontWeight: 600 },
     overline: { fontWeight: 700, letterSpacing: "0.1em" },
     button: { textTransform: "none", fontWeight: 600 },
   },
