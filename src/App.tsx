@@ -196,12 +196,7 @@ export default function App() {
               </Grid>
 
               <Grid size={{ xs: 12, md: 8 }}>
-                <TrendsCard
-                  issues={issues}
-                  allIssues={data.issues}
-                  year={onlyYear ? FILTER_YEAR : null}
-                  fetchedAt={data.fetchedAt}
-                />
+                <TrendsCard issues={issues} fetchedAt={data.fetchedAt} />
               </Grid>
               <Grid size={{ xs: 12, md: 4 }}>
                 <OpenByAgeChart issues={issues} />

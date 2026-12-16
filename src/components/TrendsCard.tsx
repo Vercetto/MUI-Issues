@@ -11,13 +11,11 @@ type View = "backlog" | "activity";
 
 interface TrendsCardProps {
   issues: Issue[]; // con el filtro por año aplicado
-  allIssues: Issue[]; // sin filtrar: el stock real incluye tickets de años anteriores
-  year: number | null; // año filtrado, o null si se muestran todos
   fetchedAt: string;
 }
 
 // Tarjeta que alterna entre el stock semanal y la actividad
-export default function TrendsCard({ issues, allIssues, year, fetchedAt }: TrendsCardProps) {
+export default function TrendsCard({ issues, fetchedAt }: TrendsCardProps) {
   const [view, setView] = useState<View>("backlog");
 
   const activity = useMemo(() => getActivityTimeline(issues), [issues]);
@@ -25,25 +23,20 @@ export default function TrendsCard({ issues, allIssues, year, fetchedAt }: Trend
     activity.length > 1 &&
     activity[1].date.getTime() - activity[0].date.getTime() > 86_400_000 * 2;
 
-  const allWeeks = useMemo(
-    () => getWeeklyBacklog(allIssues, new Date(fetchedAt)),
-    [allIssues, fetchedAt]
-  );
   const backlog = useMemo(
-    () => (year === null ? allWeeks : allWeeks.filter((p) => p.date.getFullYear() === year)),
-    [allWeeks, year]
+    () => getWeeklyBacklog(issues, new Date(fetchedAt)),
+    [issues, fetchedAt]
   );
 
   const isBacklog = view === "backlog";
-  const backlogSubtitle =
-    "Open tickets at week end and average days to close" +
-    (year === null ? "" : ` · includes tickets created before ${year}`);
 
   return (
     <SectionCard
       title={isBacklog ? "Weekly backlog" : "Activity"}
       subtitle={
-        isBacklog ? backlogSubtitle : `Issues created and closed per ${weekly ? "week" : "day"}`
+        isBacklog
+          ? "Open tickets at week end and average days to close"
+          : `Issues created and closed per ${weekly ? "week" : "day"}`
       }
       action={
         <ToggleButtonGroup
